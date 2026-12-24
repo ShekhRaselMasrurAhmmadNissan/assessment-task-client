@@ -8,6 +8,7 @@ import { EnrollmentRow, StatusBadge } from "@/components/enrollments/enrollment-
 import { EmptyState, ErrorState, PageHeader, TableSkeleton } from "@/components/common/states";
 import { Pagination } from "@/components/common/pagination";
 import { formatPrice } from "@/lib/utils";
+import { InvoiceButton } from "@/components/invoices/invoice-button";
 
 export default function AdminPaymentsPage() {
   const [items, setItems] = useState<Enrollment[]>([]);
@@ -68,8 +69,11 @@ export default function AdminPaymentsPage() {
                   enrollment={e}
                   showStudent
                   action={
-                    <span className="hidden text-xs text-slate-400 xl:inline">
-                      {e.paymentIntentId ? <code className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5">{e.paymentIntentId}</code> : <StatusBadge status={e.status} />}
+                    <span className="flex items-center gap-2">
+                      {e.paymentStatus === "paid" && <InvoiceButton enrollment={e} />}
+                      <span className="hidden text-xs text-slate-400 xl:inline">
+                        {e.paymentIntentId ? <code className="rounded bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5">{e.paymentIntentId}</code> : <StatusBadge status={e.status} />}
+                      </span>
                     </span>
                   }
                 />

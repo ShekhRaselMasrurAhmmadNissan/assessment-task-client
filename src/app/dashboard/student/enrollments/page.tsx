@@ -12,6 +12,7 @@ import { EnrollmentRow } from "@/components/enrollments/enrollment-row";
 import { EmptyState, ErrorState, PageHeader, Spinner, TableSkeleton } from "@/components/common/states";
 import { Pagination } from "@/components/common/pagination";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
+import { InvoiceButton } from "@/components/invoices/invoice-button";
 
 function EnrollmentsInner() {
   const params = useSearchParams();
@@ -110,6 +111,7 @@ function EnrollmentsInner() {
                 enrollment={e}
                 action={
                   <span className="flex items-center gap-2">
+                    {e.paymentStatus === "paid" && <InvoiceButton enrollment={e} />}
                     {e.paymentStatus === "pending" && e.status !== "Cancelled" && (
                       <Button asChild size="sm">
                         <Link href={`/checkout?enrollmentId=${e.id}`}>
