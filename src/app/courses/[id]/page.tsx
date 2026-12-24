@@ -10,7 +10,7 @@ import type { Course, Enrollment } from "@/lib/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { ErrorState, Spinner } from "@/components/common/states";
+import { CourseDetailsSkeleton, ErrorState, Spinner } from "@/components/common/states";
 import { StatusBadge } from "@/components/enrollments/enrollment-row";
 import { formatPrice } from "@/lib/utils";
 import { toast } from "sonner";
@@ -21,6 +21,7 @@ export default function CourseDetailsPage({ params }: { params: Promise<{ id: st
   const router = useRouter();
   const [course, setCourse] = useState<Course | null>(null);
   const [myEnrollment, setMyEnrollment] = useState<Enrollment | null>(null);
+  const [enrollChecking, setEnrollChecking] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -41,10 +42,12 @@ export default function CourseDetailsPage({ params }: { params: Promise<{ id: st
 
   useEffect(() => {
     if (!user || user.role !== "student") return;
+    setEnrollChecking(true);
     api.enrollments
       .list({ courseId: id })
       .then((r) => setMyEnrollment(r.items[0] || null))
-      .catch(() => setMyEnrollment(null));
+      .catch(() => setMyEnrollment(null))
+      .finally(() => setEnrollChecking(false));
   }, [user, id]);
 
   const seatsLeft = course ? Math.max(course.capacity - course.enrolledCount, 0) : 0;
@@ -75,11 +78,7 @@ export default function CourseDetailsPage({ params }: { params: Promise<{ id: st
   };
 
   if (loading) {
-    return (
-      <div className="mx-auto max-w-5xl px-4 py-16 text-center text-sm text-slate-500 dark:text-slate-400">
-        <Spinner className="mx-auto size-6" /> Loading course…
-      </div>
-    );
+    return <CourseDetailsSkeleton />;
   }
   if (error || !course) {
     return (
@@ -170,9 +169,15 @@ export default function CourseDetailsPage({ params }: { params: Promise<{ id: st
                     You are signed in as an instructor. Students enroll from here — switch to a student account to buy.
                   </p>
                 ) : (
-                  <Button className="w-full" size="lg" disabled={busy || soldOut} onClick={handleEnroll}>
-                    {busy && <Spinner />}
-                    {soldOut ? "Course full" : course.price > 0 ? "Enroll & pay" : "Enroll for free"}
+                  <Button className="w-full" size="lg" disabled={busy || soldOut || enrollChecking} onClick={handleEnroll}>
+                    {(busy || enrollChecking) && <Spinner />}
+                    {enrollChecking && !busy
+                      ? "Checking enrollment…"
+                      : soldOut
+                        ? "Course full"
+                        : course.price > 0
+                          ? "Enroll & pay"
+                          : "Enroll for free"}
                   </Button>
                 )}
               </div>

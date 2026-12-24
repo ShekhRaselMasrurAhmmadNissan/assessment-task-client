@@ -12,7 +12,7 @@ import { DEMO_ACCOUNTS } from "@/lib/constants";
 import { GoogleButton } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
-import { Spinner } from "@/components/common/states";
+import { CardSkeleton, Spinner } from "@/components/common/states";
 import { toast } from "sonner";
 
 const schema = z.object({
@@ -22,7 +22,7 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 function SignInForm() {
-  const { login, loginWithGoogle, user } = useAuth();
+  const { login, loginWithGoogle, user, loading: authLoading } = useAuth();
   const router = useRouter();
   const params = useSearchParams();
   const redirect = params.get("redirect");
@@ -70,6 +70,10 @@ function SignInForm() {
       setServerError(err instanceof Error ? err.message : "Google sign-in failed");
     }
   };
+
+  if (authLoading) {
+    return <CardSkeleton />;
+  }
 
   if (user) {
     return (
@@ -155,7 +159,7 @@ export default function SignInPage() {
           </span>
           LearnMate
         </Link>
-        <Suspense fallback={<div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">Loading…</div>}>
+        <Suspense fallback={<CardSkeleton />}>
           <SignInForm />
         </Suspense>
       </div>

@@ -7,6 +7,7 @@ import { BookOpen, LayoutDashboard, LogOut, Menu, X } from "lucide-react";
 import { useAuth, roleHome } from "@/lib/auth-context";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { Skeleton } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -15,7 +16,7 @@ const LINKS = [
 ];
 
 export function Navbar() {
-  const { user, logout } = useAuth();
+  const { user, logout, loading: authLoading } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -45,7 +46,9 @@ export function Navbar() {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          {user ? (
+          {authLoading && !user ? (
+            <Skeleton className="h-9 w-48 rounded-full" aria-hidden="true" />
+          ) : user ? (
             <>
               <span className="hidden text-sm text-slate-600 dark:text-slate-300 lg:inline">
                 Hi, <span className="font-semibold text-slate-900 dark:text-slate-50">{user.name.split(" ")[0]}</span>

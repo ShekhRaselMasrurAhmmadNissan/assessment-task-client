@@ -4,7 +4,7 @@ import { use, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Course } from "@/lib/types";
 import { CourseForm } from "@/components/courses/course-form";
-import { ErrorState, PageHeader, Spinner } from "@/components/common/states";
+import { ErrorState, FormSkeleton, PageHeader } from "@/components/common/states";
 
 export default function EditCoursePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -22,8 +22,9 @@ export default function EditCoursePage({ params }: { params: Promise<{ id: strin
 
   if (loading) {
     return (
-      <div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">
-        <Spinner className="mx-auto size-6" /> Loading course…
+      <div>
+        <PageHeader title="Update course" subtitle="Loading course details…" />
+        <FormSkeleton />
       </div>
     );
   }

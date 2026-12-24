@@ -7,7 +7,7 @@ import { api } from "@/lib/api";
 import type { Course } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { CourseGridSkeleton, EmptyState, ErrorState, PageHeader } from "@/components/common/states";
+import { CourseGridSkeleton, EmptyState, ErrorState, PageHeader, Spinner } from "@/components/common/states";
 import { formatPrice } from "@/lib/utils";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/common/confirm-dialog";
@@ -17,6 +17,7 @@ export default function AdminCoursesPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [deleteTarget, setDeleteTarget] = useState<Course | null>(null);
+  const [busyId, setBusyId] = useState("");
 
   const load = async () => {
     setLoading(true);
@@ -39,12 +40,15 @@ export default function AdminCoursesPage() {
     if (!deleteTarget) return;
     const target = deleteTarget;
     setDeleteTarget(null);
+    setBusyId(target.id);
     try {
       await api.courses.remove(target.id);
       toast.success("Course deleted");
       await load();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not delete course");
+    } finally {
+      setBusyId("");
     }
   };
 
@@ -76,8 +80,8 @@ export default function AdminCoursesPage() {
                 <Button asChild size="sm" variant="outline">
                   <Link href={`/dashboard/instructor/courses/${c.id}/edit`}><Pencil /> Edit</Link>
                 </Button>
-                <Button size="sm" variant="outline" className="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 dark:hover:bg-rose-500/10" onClick={() => setDeleteTarget(c)}>
-                  <Trash2 /> Delete
+                <Button size="sm" variant="outline" className="text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10 hover:text-rose-700 dark:hover:text-rose-300 dark:hover:bg-rose-500/10" disabled={busyId === c.id} onClick={() => setDeleteTarget(c)}>
+                  {busyId === c.id ? <Spinner /> : <Trash2 />} Delete
                 </Button>
               </div>
             </div>

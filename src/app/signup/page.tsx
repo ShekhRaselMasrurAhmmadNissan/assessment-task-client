@@ -11,7 +11,7 @@ import { useAuth, roleHome } from "@/lib/auth-context";
 import { GoogleButton } from "@/components/auth/google-button";
 import { Button } from "@/components/ui/button";
 import { Input, Label } from "@/components/ui/input";
-import { Spinner } from "@/components/common/states";
+import { CardSkeleton, Spinner } from "@/components/common/states";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
@@ -139,7 +139,7 @@ export default function SignUpPage() {
           </span>
           LearnMate
         </Link>
-        <Suspense fallback={<div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">Loading…</div>}>
+        <Suspense fallback={<CardSkeleton />}>
           <SignUpForm />
         </Suspense>
       </div>

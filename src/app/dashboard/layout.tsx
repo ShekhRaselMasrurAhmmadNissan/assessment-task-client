@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth, roleHome } from "@/lib/auth-context";
 import { DashboardShell } from "@/components/layout/dashboard-shell";
-import { Spinner } from "@/components/common/states";
+import { DashboardSkeleton } from "@/components/common/states";
 import type { Role } from "@/lib/types";
 
 const SEGMENT_ROLE: Record<string, Role> = {
@@ -35,8 +35,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (loading || !user || !allowed) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-sm text-slate-500 dark:text-slate-400">
-        <Spinner className="size-5" /> Loading your dashboard…
+      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <DashboardSkeleton />
       </div>
     );
   }

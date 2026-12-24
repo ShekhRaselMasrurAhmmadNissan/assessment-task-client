@@ -6,7 +6,7 @@ import { ShieldAlert } from "lucide-react";
 import { useAuth, roleHome } from "@/lib/auth-context";
 import type { Role } from "@/lib/types";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/common/states";
+import { Skeleton } from "@/components/ui/badge";
 
 /**
  * Client-side private route guard (in addition to proxy.ts):
@@ -29,8 +29,10 @@ export function AuthGuard({ roles, children }: { roles?: Role[]; children: React
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center gap-2 py-24 text-sm text-slate-500 dark:text-slate-400">
-        <Spinner className="size-5" /> Checking your session…
+      <div className="mx-auto w-full max-w-sm space-y-3 px-4 py-24" aria-busy="true">
+        <Skeleton className="mx-auto h-5 w-48" />
+        <Skeleton className="h-4 w-full" />
+        <Skeleton className="mx-auto h-4 w-2/3" />
       </div>
     );
   }

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
+import { Spinner } from "@/components/common/states";
 import type { Role } from "@/lib/types";
 
 declare global {
@@ -51,6 +52,7 @@ export function GoogleButton({
   const officialRef = useRef<HTMLDivElement>(null);
   const { resolvedTheme } = useTheme();
   const [useOfficial, setUseOfficial] = useState(false);
+  const [busy, setBusy] = useState(false);
   const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
 
   // Initialize Google Identity Services once the script is available.
@@ -61,6 +63,7 @@ export function GoogleButton({
       window.google.accounts.id.initialize({
         client_id: clientId,
         callback: (res: any) => {
+          setBusy(false);
           if (res.credential) onCredential(res.credential, role);
         },
       });
@@ -122,22 +125,29 @@ export function GoogleButton({
   return (
     <button
       type="button"
-      disabled={disabled}
+      disabled={disabled || busy}
       onClick={() => {
+        setBusy(true);
+        // Safety net: never leave the button stuck in its loading state.
+        window.setTimeout(() => setBusy(false), 10000);
         if (window.google?.accounts?.id?.prompt) {
           window.google.accounts.id.prompt((notification: any) => {
             if (notification?.isNotDisplayed?.() || notification?.isSkippedMoment?.()) {
+              setBusy(false);
               setUseOfficial(true);
+            } else if (notification?.isDismissedMoment?.()) {
+              setBusy(false);
             }
           });
         } else {
+          setBusy(false);
           setUseOfficial(true);
         }
       }}
       className="flex h-11 w-full items-center justify-center gap-3 rounded-full border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 shadow-sm transition-all duration-200 hover:-translate-y-px hover:border-slate-400 hover:shadow disabled:pointer-events-none disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-slate-600 dark:hover:bg-slate-700/60"
     >
-      <GoogleLogo className="size-5 shrink-0" />
-      Continue with Google
+      {busy ? <Spinner className="size-5 shrink-0" /> : <GoogleLogo className="size-5 shrink-0" />}
+      {busy ? "Connecting to Google…" : "Continue with Google"}
     </button>
   );
 }

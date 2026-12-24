@@ -13,7 +13,7 @@ import type { Enrollment } from "@/lib/types";
 import { AuthGuard } from "@/components/auth/auth-guard";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ErrorState, Spinner } from "@/components/common/states";
+import { CardSkeleton, ErrorState, Spinner } from "@/components/common/states";
 import { formatPrice } from "@/lib/utils";
 
 const publishableKey = process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "";
@@ -94,7 +94,7 @@ function StripeForm({
       {error && <div className="rounded-lg bg-rose-50 dark:bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-700 dark:text-rose-300">{error}</div>}
       <Button className="w-full" size="lg" disabled={busy || (!intent.mock && !stripe)} onClick={pay}>
         {busy ? <Spinner /> : <Lock className="size-4" />}
-        {busy ? "Processing…" : `Pay ${formatPrice(enrollment.course.price)}`}
+        {busy ? "Processing…" : !intent.mock && !stripe ? "Loading payment…" : `Pay ${formatPrice(enrollment.course.price)}`}
       </Button>
     </div>
   );
@@ -133,8 +133,9 @@ function CheckoutInner() {
 
   if (loading) {
     return (
-      <div className="py-20 text-center text-sm text-slate-500 dark:text-slate-400">
-        <Spinner className="mx-auto size-6" /> Preparing secure checkout…
+      <div className="grid max-w-4xl gap-6 md:grid-cols-[1fr_340px]" aria-busy="true">
+        <CardSkeleton />
+        <CardSkeleton className="hidden md:block" />
       </div>
     );
   }
@@ -221,7 +222,14 @@ export default function CheckoutPage() {
           <ArrowLeft className="size-4" /> Continue browsing
         </Link>
         <h1 className="mb-8 text-2xl font-bold tracking-tight text-slate-950 dark:text-slate-50 sm:text-3xl">Checkout</h1>
-        <Suspense fallback={<div className="py-16 text-center text-sm text-slate-500 dark:text-slate-400">Loading checkout…</div>}>
+        <Suspense
+          fallback={
+            <div className="grid max-w-4xl gap-6 md:grid-cols-[1fr_340px]" aria-busy="true">
+              <CardSkeleton />
+              <CardSkeleton className="hidden md:block" />
+            </div>
+          }
+        >
           <CheckoutInner />
         </Suspense>
       </div>
